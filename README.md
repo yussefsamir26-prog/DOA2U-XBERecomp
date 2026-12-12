@@ -107,3 +107,7 @@ Run `build.bat`. The first build recompiles the game and takes a while. The exe 
 - [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp), the recompiler and runtime this is built on.
 - [XenonRecomp](https://github.com/hedge-dev/XenonRecomp) for the overridable function layout and instruction hooks.
 - [Zydis](https://github.com/zyantific/zydis) for decoding x86 instructions, [toml++](https://github.com/marzer/tomlplusplus) for the configs, [Dear ImGui](https://github.com/ocornut/imgui) for the settings overlay and [SDL](https://github.com/libsdl-org/SDL) for the window, input and controllers.
+
+## Compile check
+
+`.github/workflows/compile-check.yml` type checks the SDK runtime and the game's `src` on a Windows runner with clang, which catches compile errors in the merge without needing the game's files. It is not a build: the exe has to be built on a PC with the game's own `DOA2.xbe`, because the game's code is recompiled from it.

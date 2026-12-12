@@ -1,0 +1,31 @@
+name: compile check
+
+# Type checks the SDK runtime and the game's src on a Windows runner: it catches compile errors in
+# the merged tree without the game's files. It is not a build: the exe needs the player's own
+# DOA2.xbe to recompile the game, so no artifact comes out of here.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host-sources:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies
+        shell: bash
+        run: |
+          set -e
+          mkdir -p deps
+          # the versions sdk/cmake/XbeRecomp.cmake pins
+          git clone --depth 1 --branch v1.91.0 https://github.com/ocornut/imgui.git deps/imgui
+          git clone --depth 1 --branch v3.4.0 https://github.com/marzer/tomlplusplus.git deps/tomlplusplus
+          git clone --depth 1 --branch release-3.4.16 https://github.com/libsdl-org/SDL.git deps/SDL
+          git clone --depth 1 --branch v1.4.304 https://github.com/KhronosGroup/Vulkan-Headers.git deps/Vulkan-Headers
+
+      - name: Compile host sources
+        shell: pwsh
+        run: ./.github/ci/compile-check.ps1

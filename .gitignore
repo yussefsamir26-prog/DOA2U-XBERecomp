@@ -7,6 +7,10 @@
 *.obj
 *.o
 
+# the compile check's downloads and generated headers
+/deps/
+/build-check/
+
 # recompiled code, derived from the game
 /generated/
 
