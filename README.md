@@ -4,11 +4,14 @@ An unofficial native PC port of the original Xbox version of Dead or Alive 2 Ult
 
 This port was created using the [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp) tool.
 
+> [!IMPORTANT]
+> This branch (`dx11-sdk-update`) is the game's own code on top of the current Xbox XBE Recomp SDK (upstream commit `4a07436`, 30 November 2026), which has a Direct3D 11 renderer as well as Direct3D 12 and Vulkan. That is what makes it run on graphics cards without Direct3D 12, such as Intel HD 4000. See [Renderer](#renderer) for how to pick one, and [What changed on this branch](#what-changed-on-this-branch) for what it gives up.
+
 > [!NOTE]
 > This project does not include any game assets. You must provide the files from your own legally acquired copy of the game to install or build.
 
 ## Installation
-The latest version of [DOA2U-XBERecomp](https://github.com/vini1264/DOA2U-XBERecomp/releases) can be found in the Releases page.
+This branch has no ready-made release: build it from source, see [Building](#building). The original project's downloads are on the [DOA2U-XBERecomp Releases](https://github.com/vini1264/DOA2U-XBERecomp/releases) page, and those builds are Direct3D 12 only.
 
 - Put your game files in the `assets` folder. This can be an ISO, or the extracted data files.
 - Run `DOA2U.exe`. The first start compiles the game's code for your PC, this only happens once.
@@ -31,6 +34,7 @@ The latest version of [DOA2U-XBERecomp](https://github.com/vini1264/DOA2U-XBERec
 - **Resolution** - Lists every mode your monitor reports and defaults to your desktop resolution, replacing the original 640x480 resolution.
 - **Render Resolution** - Renders the game at 25% to 400% of the output resolution, allowing supersampling or downscaling independent of the window size.
 - **V-Sync** - Reduces screen tearing.
+- **Renderer** - Draws with Direct3D 11, Direct3D 12 or Vulkan. Direct3D 11 is the default on this branch so older cards work; a renderer that cannot start falls back to one of the others.
 
 ### Graphics
 - **Anisotropic Filtering** - Forces the selected anisotropic filtering level on all textures.
@@ -50,6 +54,23 @@ The latest version of [DOA2U-XBERecomp](https://github.com/vini1264/DOA2U-XBERec
 ## Warning
 Uncapping the framerate speeds up the game, so it's recommended to keep the framerate option at the default 60fps
 
+## Renderer
+
+How the game draws is the `renderer` key in `settings.toml` beside the executable, or the Renderer setting in the launcher:
+
+- `d3d11` - Direct3D 11. The default on this branch, and what older cards need (Intel HD 4000, GeForce 400 series, Radeon HD 5000 series).
+- `d3d12` - Direct3D 12. Usually the fastest on newer cards.
+- `vulkan` - Vulkan 1.3.
+
+A renderer that fails to start, or loses the GPU, gives way to one of the others, so a wrong value cannot leave the game unplayable.
+
+## What changed on this branch
+
+- The vendored `sdk/` was replaced with the current upstream SDK (commit `4a07436`), which adds the Direct3D 11 and Vulkan renderers.
+- The game-specific fixes from this fork were re-applied on top of it: the D3D8 fixes for resources the title builds on its own stack, `PersistDisplay` handing back a saved front buffer, the `InsertCallback` callbacks, the report waiting a title polls for, DirectSound callbacks run while a swap blocks the title, fixed-function vertex blending and point sprite sizing, the signed bump map fix, the HDD cache file times and internal file information, a MAC address that stays the same per data folder (profile saves key off it), committed memory touched up front, controller-to-port mapping and rumble duration, and `--verbose` logging.
+- **Dropped:** the fork's Direct3D 12 work (on-disk pipeline cache, asynchronous pipeline compilation, `pipeline_keys.bin`). Direct3D 12 here is upstream's: it works, it just compiles pipelines on first use.
+- Not done here: no build has been run. It needs Visual Studio 2022 on Windows with the Clang and CMake components (see Building).
+
 ## System Requirements
 
 ### Minimum
@@ -58,14 +79,14 @@ Uncapping the framerate speeds up the game, so it's recommended to keep the fram
 - **CPU** with 2 cores and support for SSE4.2 and POPCNT
   - Intel Nehalem (Intel Core 1st Generation)
   - AMD Bulldozer (AMD FX series)
-- **GPU** with support for Direct3D 12
-  - NVIDIA GeForce GT 630 (Kepler)
-  - AMD Radeon HD 7750
-  - Intel HD Graphics 510 (Skylake)
+- **GPU** with support for Direct3D 11 (feature level 11_0), and a driver that reports it
+  - Intel HD Graphics 4000 (Ivy Bridge)
+  - NVIDIA GeForce GTX 400 series
+  - AMD Radeon HD 5000 series
 - **Memory**
   - 4 GB
 - **Storage**
-  - 4 GB for the game files, saves and shader cache
+  - 4 GB for the game files and saves
 
 ## Building
 

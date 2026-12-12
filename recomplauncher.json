@@ -28,9 +28,13 @@
     "windows": {
       "version": "10",
       "graphics": {
-        "d3d12": "11_0"
+        "d3d11": "11_0"
       }
     }
+  },
+  "looks": {
+    "graphics_key": "renderer",
+    "in": "main"
   },
   "saves": [
     "{install}/hdd/E/UDATA",
@@ -225,6 +229,35 @@
       ],
       "defaults": {
         "anisotropic_filtering": "0"
+      }
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "group": "Display",
+      "help": "How the game draws. Direct3D 11 runs on older graphics cards, including Intel HD 4000. Direct3D 12 and Vulkan need newer hardware. If the one you pick can't start, the game falls back to another.",
+      "choices": [
+        {
+          "label": "Direct3D 11",
+          "set": {
+            "renderer": "'d3d11'"
+          }
+        },
+        {
+          "label": "Direct3D 12",
+          "set": {
+            "renderer": "'d3d12'"
+          }
+        },
+        {
+          "label": "Vulkan",
+          "set": {
+            "renderer": "'vulkan'"
+          }
+        }
+      ],
+      "defaults": {
+        "renderer": "'d3d11'"
       }
     },
     {

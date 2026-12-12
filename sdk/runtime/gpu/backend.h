@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <memory>
 
+#include "app/app.h"
 #include "gpu/state.h"
 
 namespace gpu {
@@ -60,14 +61,28 @@ public:
         WaitGpuFrame(n);
         return true;
     }
+    // the GPU was removed, hung or reset: nothing drawn shows again; any thread
+    virtual bool Lost() { return false; }
 
 private:
     uint32_t fence_ = 0;
 };
 
-std::unique_ptr<Backend> CreateBackend();
+std::unique_ptr<Backend> CreateBackend();  // Direct3D 12
+std::unique_ptr<Backend> CreateD3D11Backend();
+std::unique_ptr<Backend> CreateVulkanBackend();
+// a feature level 11_0 device on the hardware adapter the Direct3D 12 renderer uses
+bool D3D12Supported();
+// a Vulkan 1.3 device with what the Vulkan renderer needs
+bool VulkanSupported();
+// the renderer a setting gets: always Direct3D 12 with an extension, which is written for it
+app::Renderer Renderer(app::Renderer setting);
+std::unique_ptr<Backend> CreateRenderer(app::Renderer setting);  // Renderer(setting)'s backend
 // the same backend driven from a thread of its own: calls return once recorded
 std::unique_ptr<Backend> CreateThreadedBackend(std::unique_ptr<Backend> inner);
+// as above; a present that finds the setting naming another renderer swaps inner for it, and one that fails to
+// start or loses the GPU gives way to the first of the others that starts. renderer: inner's
+std::unique_ptr<Backend> CreateThreadedBackend(std::unique_ptr<Backend> inner, app::Renderer renderer);
 
 // perf diagnostic: the title's thread recording for the render thread, and waiting on it
 inline std::atomic<uint64_t> g_perf_capture_ns{0}, g_perf_wait_ns{0}, g_perf_waits{0};
@@ -104,8 +119,5 @@ inline void RunWaitIdle() {
 
 // F3: save the next frame, every draw and target, under diag::CaptureDir
 inline std::atomic<bool> g_capture{false};
-
-// the driver's compiled pipelines (pipelines.bin) written now if any are new; at exit
-void SavePipelineCache();
 
 }  // namespace gpu
